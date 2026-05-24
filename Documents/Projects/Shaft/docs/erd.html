@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ERD — Courier & Package Management System</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@600;800&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --border: #1e2330;
+      --accent: #00d4ff;
+      --accent2: #7c3aed;
+      --accent3: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --pk: #fbbf24;
+      --fk: #60a5fa;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: auto;
+    }
+
+    header {
+      padding: 2rem 3rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: linear-gradient(90deg, #0a0c10 0%, #111827 100%);
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    header span {
+      font-size: 0.7rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1.5rem;
+      padding: 0.8rem 3rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.7rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+    .dot { width: 8px; height: 8px; border-radius: 2px; }
+
+    .canvas {
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-width: 280px;
+      max-width: 340px;
+      overflow: hidden;
+      position: relative;
+      transition: border-color 0.2s;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    .table-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 4px 32px rgba(0,212,255,0.08);
+    }
+
+    .table-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent-color, var(--accent));
+    }
+
+    .table-header {
+      padding: 0.9rem 1.2rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .table-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+
+    .table-icon {
+      font-size: 0.65rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+    }
+
+    .fields { padding: 0.5rem 0; }
+
+    .field {
+      display: grid;
+      grid-template-columns: 14px 1fr auto;
+      gap: 0.4rem;
+      align-items: center;
+      padding: 0.35rem 1.2rem;
+      font-size: 0.7rem;
+      transition: background 0.15s;
+    }
+
+    .field:hover { background: rgba(255,255,255,0.03); }
+
+    .field-indicator {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pk .field-indicator  { background: var(--pk); box-shadow: 0 0 6px var(--pk); }
+    .fk .field-indicator  { background: var(--fk); box-shadow: 0 0 6px var(--fk); }
+    .reg .field-indicator { background: var(--border); }
+
+    .field-name { color: var(--text); font-weight: 600; }
+    .fk .field-name { color: var(--fk); }
+    .pk .field-name { color: var(--pk); }
+
+    .field-type {
+      color: var(--muted);
+      font-size: 0.62rem;
+      text-align: right;
+    }
+
+    .field-tag {
+      font-size: 0.55rem;
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-left: 0.3rem;
+    }
+
+    .tag-pk { background: rgba(251,191,36,0.15); color: var(--pk); }
+    .tag-fk { background: rgba(96,165,250,0.15); color: var(--fk); }
+    .tag-uq { background: rgba(16,185,129,0.15); color: var(--green); }
+    .tag-nn { background: rgba(239,68,68,0.1);  color: #f87171; }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0.3rem 1.2rem;
+    }
+
+    /* Relationships panel */
+    .relationships {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 2rem;
+      max-width: 900px;
+    }
+
+    .rel-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .rel-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+    }
+
+    .rel-table th {
+      text-align: left;
+      color: var(--muted);
+      padding: 0.4rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+    }
+
+    .rel-table td {
+      padding: 0.5rem 0.8rem;
+      border-bottom: 1px solid rgba(30,35,48,0.6);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    .rel-table tr:last-child td { border-bottom: none; }
+
+    .tbl-a { color: var(--accent); font-weight: 700; }
+    .tbl-b { color: var(--accent3); font-weight: 700; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.62rem;
+      font-weight: 700;
+    }
+
+    .badge-m1 { background: rgba(124,58,237,0.2); color: #a78bfa; }
+    .badge-1m { background: rgba(0,212,255,0.1); color: var(--accent); }
+    .badge-mm { background: rgba(245,158,11,0.15); color: var(--accent3); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ERD — Courier & Package Management System</h1>
+    <span>MySQL · v1.0</span>
+  </header>
+
+  <div class="legend">
+    <div class="legend-item"><div class="dot" style="background:#fbbf24"></div> Primary Key (PK)</div>
+    <div class="legend-item"><div class="dot" style="background:#60a5fa"></div> Foreign Key (FK)</div>
+    <div class="legend-item"><div class="dot" style="background:#333a4a"></div> Regular Field</div>
+    <div class="legend-item"><span class="field-tag tag-uq">UQ</span> Unique</div>
+    <div class="legend-item"><span class="field-tag tag-nn">NN</span> Not Null</div>
+  </div>
+
+  <div class="canvas">
+
+    <!-- Row 1: roles + branches + users -->
+    <div class="row">
+
+      <!-- roles -->
+      <div class="table-card" style="--accent-color:#7c3aed">
+        <div class="table-header">
+          <span class="table-name">roles</span>
+          <span class="table-icon">LOOKUP</span>
+        </div>
+        <div class="fields">
+          <div class="field pk">
+            <div class="field-indicator"></div>
+            <span class="field-name">id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-pk">PK</span></span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">name</span>
+            <span class="field-type">ENUM <span class="field-tag tag-uq">UQ</span></span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">created_at</span>
+            <span class="field-type">DATETIME</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- branches -->
+      <div class="table-card" style="--accent-color:#10b981">
+        <div class="table-header">
+          <span class="table-name">branches</span>
+          <span class="table-icon">LOCATION</span>
+        </div>
+        <div class="fields">
+          <div class="field pk">
+            <div class="field-indicator"></div>
+            <span class="field-name">id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-pk">PK</span></span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">name</span>
+            <span class="field-type">VARCHAR(100) <span class="field-tag tag-nn">NN</span></span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">location</span>
+            <span class="field-type">VARCHAR(255) <span class="field-tag tag-nn">NN</span></span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">created_at</span>
+            <span class="field-type">DATETIME</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">updated_at</span>
+            <span class="field-type">DATETIME</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- users -->
+      <div class="table-card" style="--accent-color:#00d4ff">
+        <div class="table-header">
+          <span class="table-name">users</span>
+          <span class="table-icon">CORE</span>
+        </div>
+        <div class="fields">
+          <div class="field pk">
+            <div class="field-indicator"></div>
+            <span class="field-name">id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-pk">PK</span></span>
+          </div>
+          <div class="divider"></div>
+          <div class="field fk">
+            <div class="field-indicator"></div>
+            <span class="field-name">branch_id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-fk">FK</span></span>
+          </div>
+          <div class="field fk">
+            <div class="field-indicator"></div>
+            <span class="field-name">role_id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-fk">FK</span></span>
+          </div>
+          <div class="divider"></div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">full_name</span>
+            <span class="field-type">VARCHAR(100) <span class="field-tag tag-nn">NN</span></span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">email</span>
+            <span class="field-type">VARCHAR(150) <span class="field-tag tag-uq">UQ</span></span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">password_hash</span>
+            <span class="field-type">VARCHAR(255)</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">is_active</span>
+            <span class="field-type">TINYINT(1)</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">created_at</span>
+            <span class="field-type">DATETIME</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">updated_at</span>
+            <span class="field-type">DATETIME</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Row 2: packages + status_logs + handoffs -->
+    <div class="row">
+
+      <!-- packages -->
+      <div class="table-card" style="--accent-color:#f59e0b; min-width:320px; max-width:360px">
+        <div class="table-header">
+          <span class="table-name">packages</span>
+          <span class="table-icon">CORE</span>
+        </div>
+        <div class="fields">
+          <div class="field pk">
+            <div class="field-indicator"></div>
+            <span class="field-name">id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-pk">PK</span></span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">code</span>
+            <span class="field-type">VARCHAR(50) <span class="field-tag tag-uq">UQ</span></span>
+          </div>
+          <div class="divider"></div>
+          <div class="field fk">
+            <div class="field-indicator"></div>
+            <span class="field-name">branch_id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-fk">FK</span></span>
+          </div>
+          <div class="field fk">
+            <div class="field-indicator"></div>
+            <span class="field-name">registered_by</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-fk">FK</span></span>
+          </div>
+          <div class="field fk">
+            <div class="field-indicator"></div>
+            <span class="field-name">assigned_driver</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-fk">FK</span></span>
+          </div>
+          <div class="divider"></div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">sender_name</span>
+            <span class="field-type">VARCHAR(100)</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">sender_location</span>
+            <span class="field-type">VARCHAR(255)</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">sender_contact</span>
+            <span class="field-type">VARCHAR(30)</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">recipient_name</span>
+            <span class="field-type">VARCHAR(100)</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">delivery_address</span>
+            <span class="field-type">VARCHAR(255)</span>
+          </div>
+          <div class="divider"></div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">payment_status</span>
+            <span class="field-type">ENUM</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">status</span>
+            <span class="field-type">ENUM</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">pickup_time</span>
+            <span class="field-type">DATETIME</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">delivery_time</span>
+            <span class="field-type">DATETIME</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">created_at</span>
+            <span class="field-type">DATETIME</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">updated_at</span>
+            <span class="field-type">DATETIME</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- package_status_logs -->
+      <div class="table-card" style="--accent-color:#ef4444">
+        <div class="table-header">
+          <span class="table-name">package_status_logs</span>
+          <span class="table-icon">LOG</span>
+        </div>
+        <div class="fields">
+          <div class="field pk">
+            <div class="field-indicator"></div>
+            <span class="field-name">id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-pk">PK</span></span>
+          </div>
+          <div class="divider"></div>
+          <div class="field fk">
+            <div class="field-indicator"></div>
+            <span class="field-name">package_id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-fk">FK</span></span>
+          </div>
+          <div class="field fk">
+            <div class="field-indicator"></div>
+            <span class="field-name">updated_by</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-fk">FK</span></span>
+          </div>
+          <div class="divider"></div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">old_status</span>
+            <span class="field-type">ENUM</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">new_status</span>
+            <span class="field-type">ENUM <span class="field-tag tag-nn">NN</span></span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">notes</span>
+            <span class="field-type">TEXT</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">created_at</span>
+            <span class="field-type">DATETIME</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- package_handoffs -->
+      <div class="table-card" style="--accent-color:#a78bfa">
+        <div class="table-header">
+          <span class="table-name">package_handoffs</span>
+          <span class="table-icon">LOG</span>
+        </div>
+        <div class="fields">
+          <div class="field pk">
+            <div class="field-indicator"></div>
+            <span class="field-name">id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-pk">PK</span></span>
+          </div>
+          <div class="divider"></div>
+          <div class="field fk">
+            <div class="field-indicator"></div>
+            <span class="field-name">package_id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-fk">FK</span></span>
+          </div>
+          <div class="field fk">
+            <div class="field-indicator"></div>
+            <span class="field-name">from_driver_id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-fk">FK</span></span>
+          </div>
+          <div class="field fk">
+            <div class="field-indicator"></div>
+            <span class="field-name">to_driver_id</span>
+            <span class="field-type">INT UNSIGNED <span class="field-tag tag-fk">FK</span></span>
+          </div>
+          <div class="divider"></div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">location</span>
+            <span class="field-type">VARCHAR(255)</span>
+          </div>
+          <div class="field reg">
+            <div class="field-indicator"></div>
+            <span class="field-name">handoff_time</span>
+            <span class="field-type">DATETIME</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Relationships Table -->
+    <div class="relationships">
+      <div class="rel-title">↔ Relationships</div>
+      <table class="rel-table">
+        <thead>
+          <tr>
+            <th>From</th>
+            <th>To</th>
+            <th>Type</th>
+            <th>Via</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tbl-a">users</span></td>
+            <td><span class="tbl-b">roles</span></td>
+            <td><span class="badge badge-m1">Many → One</span></td>
+            <td>users.role_id</td>
+          </tr>
+          <tr>
+            <td><span class="tbl-a">users</span></td>
+            <td><span class="tbl-b">branches</span></td>
+            <td><span class="badge badge-m1">Many → One</span></td>
+            <td>users.branch_id</td>
+          </tr>
+          <tr>
+            <td><span class="tbl-a">packages</span></td>
+            <td><span class="tbl-b">branches</span></td>
+            <td><span class="badge badge-m1">Many → One</span></td>
+            <td>packages.branch_id</td>
+          </tr>
+          <tr>
+            <td><span class="tbl-a">packages</span></td>
+            <td><span class="tbl-b">users</span></td>
+            <td><span class="badge badge-m1">Many → One</span></td>
+            <td>packages.registered_by</td>
+          </tr>
+          <tr>
+            <td><span class="tbl-a">packages</span></td>
+            <td><span class="tbl-b">users</span></td>
+            <td><span class="badge badge-m1">Many → One</span></td>
+            <td>packages.assigned_driver</td>
+          </tr>
+          <tr>
+            <td><span class="tbl-a">packages</span></td>
+            <td><span class="tbl-b">package_status_logs</span></td>
+            <td><span class="badge badge-1m">One → Many</span></td>
+            <td>package_status_logs.package_id</td>
+          </tr>
+          <tr>
+            <td><span class="tbl-a">packages</span></td>
+            <td><span class="tbl-b">package_handoffs</span></td>
+            <td><span class="badge badge-1m">One → Many</span></td>
+            <td>package_handoffs.package_id</td>
+          </tr>
+          <tr>
+            <td><span class="tbl-a">users</span></td>
+            <td><span class="tbl-b">package_handoffs</span></td>
+            <td><span class="badge badge-1m">One → Many</span></td>
+            <td>from_driver_id / to_driver_id</td>
+          </tr>
+          <tr>
+            <td><span class="tbl-a">users</span></td>
+            <td><span class="tbl-b">package_status_logs</span></td>
+            <td><span class="badge badge-1m">One → Many</span></td>
+            <td>package_status_logs.updated_by</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+</html>
